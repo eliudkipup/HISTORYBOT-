@@ -7,17 +7,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const get = id => document.getElementById(id);
 
-    const welcomeScreen = get("welcome-screen");
-
-    const introPages = [
-        get("intro-page-1"),
-        get("intro-page-2"),
-        get("intro-page-3"),
-        get("intro-page-4")
-    ];
-
-    const startExploring = get("start-exploring");
-
     const chatPage = get("chat-page");
     const quizPage = get("quiz-section");
     const favoritesPage = get("favorites-page");
@@ -207,6 +196,11 @@ allPages.forEach(function (page) {
 function goBack() {
 
     if (pageHistory.length === 0) {
+
+        if (currentPage !== libraryPage && libraryPage) {
+            showPage(libraryPage, true);
+        }
+
         return;
     }
 
@@ -221,115 +215,6 @@ function goBack() {
     updateBackButtons();
 
 }
-
-
-    // =========================================
-    // 3. AUTOMATIC INTRODUCTION
-    // =========================================
-
-    let currentIntroPage = 0;
-    let introTimer = null;
-
-    hideAllPages();
-
-    if (navigationMenu) {
-        navigationMenu.style.display = "none";
-    }
-
-    function showIntroPage(index) {
-
-        introPages.forEach(function (page, pageIndex) {
-
-            if (!page) return;
-
-            page.classList.remove("active", "leaving");
-
-            if (pageIndex === index) {
-                page.classList.add("active");
-            }
-
-        });
-
-    }
-
-    function playIntroduction() {
-
-        if (introPages.some(function (page) {
-            return !page;
-        })) {
-
-            console.error(
-                "HISTORYBOT: One or more introduction pages are missing."
-            );
-
-            return;
-        }
-
-        currentIntroPage = 0;
-
-        showIntroPage(currentIntroPage);
-
-        clearInterval(introTimer);
-
-        introTimer = setInterval(function () {
-
-            currentIntroPage++;
-
-            if (currentIntroPage >= introPages.length) {
-
-                clearInterval(introTimer);
-                introTimer = null;
-
-                currentIntroPage = introPages.length - 1;
-
-                showIntroPage(currentIntroPage);
-
-                return;
-            }
-
-            showIntroPage(currentIntroPage);
-
-        }, 3000);
-
-    }
-
-    playIntroduction();
-
-    // START EXPLORING
-
-    if (startExploring) {
-
-        startExploring.addEventListener("click", function () {
-
-            clearInterval(introTimer);
-            introTimer = null;
-
-            if (welcomeScreen) {
-
-                welcomeScreen.style.transition =
-                    "opacity 1s ease";
-
-                welcomeScreen.style.opacity = "0";
-
-            }
-
-            setTimeout(function () {
-
-                if (welcomeScreen) {
-                    welcomeScreen.style.display = "none";
-                }
-
-                showPage(libraryPage,true);
-
-                if (navigationMenu) {
-                    navigationMenu.style.display = "block";
-                }
-
-            }, 1000);
-
-        });
-
-    }
 
     // =========================================
     // 4. CONVERSATION STORAGE
@@ -2376,6 +2261,7 @@ notificationToggles.forEach(function (id) {
 });
 
   
+  
 // =========================================
 // BROWSER NOTIFICATIONS
 // =========================================
@@ -2490,11 +2376,45 @@ if (enableNotificationsBtn && notificationStatus) {
         });
 
     });
+// =========================================
+// 22. HISTORY LIBRARY HOMEPAGE
+// =========================================
 
-    // =========================================
-    // 22. INITIALIZATION COMPLETE
-    // =========================================
+// Reset the library to its main view
+if (searchResults) {
+    searchResults.style.display = "none";
+}
 
-    console.log("HISTORYBOT initialized successfully!");
+if (libraryMainContent) {
+    libraryMainContent.style.display = "block";
+}
+
+if (libraryArticles) {
+    libraryArticles.style.display = "block";
+}
+
+if (articleReader) {
+    articleReader.style.display = "none";
+}
+
+if (historySearch) {
+    historySearch.value = "";
+}
+
+lastSearchQuery = "";
+
+// FORCE HISTORY LIBRARY AS THE FIRST PAGE
+hideAllPages();
+
+if (libraryPage) {
+    libraryPage.style.display = "block";
+    currentPage = libraryPage;
+    pageHistory = [];
+}
+
+closeMenu();
+updateBackButtons();
+
+console.log("HISTORYBOT: History Library is the homepage.");
 
 });
